@@ -1,5 +1,5 @@
 {
-  "sequence": 4,
+  "sequence": 5,
   "models": [
     {
       "id": "face-detector",
@@ -48,6 +48,22 @@
       "license": "Apache-2.0",
       "minProfile": "essentiel",
       "io": "Entrée input_29 [1,256,256,3] RGB NHWC dans [0, 1] ; sortie Identity [1,256,256,6] probabilités : fond, cheveux, peau du corps, peau du visage, vêtements, accessoires."
+    },
+    {
+      "id": "subject-matte",
+      "name": "Détourage du sujet (MODNet)",
+      "task": "Détourage de portrait",
+      "family": "BACKGROUND",
+      "version": "1",
+      "size": 25888640,
+      "sha256": "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9",
+      "urls": [
+        "https://github.com/alphacharly91-create/pixel-studio-ai-models/releases/download/matte-v1/modnet_portrait_matting.onnx"
+      ],
+      "file": "modnet_portrait_matting.onnx",
+      "license": "Apache-2.0",
+      "minProfile": "essentiel",
+      "io": "Entrée input [1,3,H,W] RGB NCHW dans [-1, 1], côtés multiples de 32 (petit côté 512) ; sortie [1,1,H,W] opacité du sujet (0–1)."
     }
   ]
 }
