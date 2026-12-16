@@ -1,4 +1,37 @@
 {
-  "sequence": 2,
-  "models": []
+  "sequence": 3,
+  "models": [
+    {
+      "id": "face-detector",
+      "name": "Détecteur de visages (MediaPipe BlazeFace)",
+      "task": "Détection de visages",
+      "family": "FACE",
+      "version": "1",
+      "size": 418460,
+      "sha256": "212b1c7e03a0c4ce38e0c933fb74bf39cdebce291191de6be403e277701d2298",
+      "urls": [
+        "https://github.com/alphacharly91-create/pixel-studio-ai-models/releases/download/face-v1/face_detector.onnx"
+      ],
+      "file": "face_detector.onnx",
+      "license": "Apache-2.0",
+      "minProfile": "essentiel",
+      "io": "Entrée input [1,128,128,3] RGB NHWC dans [-1, 1] ; sorties regressors [1,896,16], classificators [1,896,1]."
+    },
+    {
+      "id": "face-landmarks",
+      "name": "Repères du visage (MediaPipe FaceMesh V2)",
+      "task": "478 repères du visage",
+      "family": "FACE",
+      "version": "1",
+      "size": 4921001,
+      "sha256": "d6d67f7cf4dd1720eacc7550f960d4cb184b7a6e21b7001a7704cda04a334d99",
+      "urls": [
+        "https://github.com/alphacharly91-create/pixel-studio-ai-models/releases/download/face-v1/face_landmarks.onnx"
+      ],
+      "file": "face_landmarks.onnx",
+      "license": "Apache-2.0",
+      "minProfile": "essentiel",
+      "io": "Entrée input_12 [1,256,256,3] RGB NHWC dans [0, 1] ; sorties Identity [1,1,1,1434] (478 × x, y, z en pixels du recadrage), Identity_1 [1,1,1,1] (présence, logit)."
+    }
+  ]
 }
