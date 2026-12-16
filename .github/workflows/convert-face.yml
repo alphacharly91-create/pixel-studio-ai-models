@@ -1,0 +1,45 @@
+name: Conversion Face Landmarker
+
+# Lancé à la main. Télécharge la version épinglée du bundle MediaPipe,
+# vérifie son empreinte, convertit en ONNX, compare au TFLite d'origine
+# et publie le résultat dans une release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release à créer"
+        required: true
+        default: "face-v1"
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-22.04
+    env:
+      TASK_URL: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+      TASK_SHA256: 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dépendances
+        run: pip install "tensorflow-cpu==2.15.1" "tf2onnx==1.16.1" "onnx==1.15.0" "onnxruntime==1.17.3" "numpy<2" "protobuf==3.20.3"
+      - name: Téléchargement et empreinte
+        run: |
+          curl -sSfL -o face_landmarker.task "$TASK_URL"
+          echo "$TASK_SHA256  face_landmarker.task" | sha256sum -c -
+      - name: Conversion et comparaison
+        run: python tools/convert_face.py face_landmarker.task out
+      - name: Licence
+        run: curl -sSfL -o out/LICENSE-Apache-2.0.txt https://www.apache.org/licenses/LICENSE-2.0.txt
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" out/face_detector.onnx out/face_landmarks.onnx \
+            out/conversion-report.json out/LICENSE-Apache-2.0.txt \
+            --title "Face Landmarker (${{ inputs.tag }})" \
+            --notes "Conversion ONNX de MediaPipe Face Landmarker (float16/1, SHA-256 $TASK_SHA256). Modèles Google, licence Apache-2.0. Voir conversion-report.json."
