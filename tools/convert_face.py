@@ -1,7 +1,9 @@
-"""Convertit les modèles TFLite du bundle MediaPipe Face Landmarker en ONNX
-et vérifie que chaque ONNX donne les mêmes sorties que le TFLite d'origine.
+"""Convertit des modèles TFLite MediaPipe en ONNX et vérifie que chaque ONNX
+donne les mêmes sorties que le TFLite d'origine.
 
-Usage : python tools/convert_face.py <face_landmarker.task> <dossier_sortie>
+Usage :
+  python tools/convert_face.py <face_landmarker.task> <dossier_sortie>
+  python tools/convert_face.py <modele.tflite> <dossier_sortie> <nom.onnx>
 """
 
 import hashlib
@@ -56,23 +58,27 @@ def main() -> None:
     task, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     report = {"source": task.name, "source_sha256": sha256(task), "models": {}}
-    with zipfile.ZipFile(task) as z:
-        for src, dst in MODELS.items():
-            tflite = out / src
-            tflite.write_bytes(z.read(src))
-            onnx = out / dst
-            subprocess.run(
-                [sys.executable, "-m", "tf2onnx.convert", "--tflite", str(tflite),
-                 "--output", str(onnx), "--opset", "17"],
-                check=True,
-            )
-            info = compare(tflite, onnx)
-            info.update(size=onnx.stat().st_size, sha256=sha256(onnx), tflite_sha256=sha256(tflite))
-            report["models"][dst] = info
-            tflite.unlink()
-            if info["max_relative_error"] > TOLERANCE:
-                print(json.dumps(report, indent=2))
-                sys.exit(f"{dst}: écart ONNX/TFLite trop grand")
+    if task.suffix == ".tflite":
+        sources = {task.name: (sys.argv[3], task.read_bytes())}
+    else:
+        with zipfile.ZipFile(task) as z:
+            sources = {src: (dst, z.read(src)) for src, dst in MODELS.items()}
+    for src, (dst, data) in sources.items():
+        tflite = out / src
+        tflite.write_bytes(data)
+        onnx = out / dst
+        subprocess.run(
+            [sys.executable, "-m", "tf2onnx.convert", "--tflite", str(tflite),
+             "--output", str(onnx), "--opset", "17"],
+            check=True,
+        )
+        info = compare(tflite, onnx)
+        info.update(size=onnx.stat().st_size, sha256=sha256(onnx), tflite_sha256=sha256(tflite))
+        report["models"][dst] = info
+        tflite.unlink()
+        if info["max_relative_error"] > TOLERANCE:
+            print(json.dumps(report, indent=2))
+            sys.exit(f"{dst}: écart ONNX/TFLite trop grand")
     (out / "conversion-report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 

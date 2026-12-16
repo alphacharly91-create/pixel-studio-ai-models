@@ -1,0 +1,45 @@
+name: Conversion Selfie Multiclass
+
+# Lancé à la main. Télécharge la version épinglée du modèle de segmentation
+# MediaPipe, vérifie son empreinte, convertit en ONNX, compare au TFLite
+# d'origine et publie le résultat dans une release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release à créer"
+        required: true
+        default: "segment-v1"
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-22.04
+    env:
+      MODEL_URL: https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite
+      MODEL_SHA256: c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dépendances
+        run: pip install "tensorflow-cpu==2.15.1" "tf2onnx==1.16.1" "onnx==1.15.0" "onnxruntime==1.17.3" "numpy<2" "protobuf==3.20.3"
+      - name: Téléchargement et empreinte
+        run: |
+          curl -sSfL -o selfie_multiclass_256x256.tflite "$MODEL_URL"
+          echo "$MODEL_SHA256  selfie_multiclass_256x256.tflite" | sha256sum -c -
+      - name: Conversion et comparaison
+        run: python tools/convert_face.py selfie_multiclass_256x256.tflite out selfie_multiclass.onnx
+      - name: Licence
+        run: curl -sSfL -o out/LICENSE-Apache-2.0.txt https://www.apache.org/licenses/LICENSE-2.0.txt
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" out/selfie_multiclass.onnx \
+            out/conversion-report.json out/LICENSE-Apache-2.0.txt \
+            --title "Selfie Multiclass (${{ inputs.tag }})" \
+            --notes "Conversion ONNX de MediaPipe Selfie Multiclass 256x256 (float32/1, SHA-256 $MODEL_SHA256). Modèle Google, licence Apache-2.0. Voir conversion-report.json."
