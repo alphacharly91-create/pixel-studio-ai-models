@@ -1,5 +1,5 @@
 {
-  "sequence": 5,
+  "sequence": 6,
   "models": [
     {
       "id": "face-detector",
@@ -64,6 +64,22 @@
       "license": "Apache-2.0",
       "minProfile": "essentiel",
       "io": "Entrée input [1,3,H,W] RGB NCHW dans [-1, 1], côtés multiples de 32 (petit côté 512) ; sortie [1,1,H,W] opacité du sujet (0–1)."
+    },
+    {
+      "id": "subject-depth",
+      "name": "Profondeur (Depth Anything V2 Small)",
+      "task": "Flou du fond selon la distance",
+      "family": "BACKGROUND",
+      "version": "1",
+      "size": 99060839,
+      "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c",
+      "urls": [
+        "https://github.com/alphacharly91-create/pixel-studio-ai-models/releases/download/depth-v1/depth_anything_v2_small.onnx"
+      ],
+      "file": "depth_anything_v2_small.onnx",
+      "license": "Apache-2.0",
+      "minProfile": "essentiel",
+      "io": "Entrée pixel_values [1,3,H,W] RGB NCHW normalisé ImageNet (moyenne 0,485/0,456/0,406, écart 0,229/0,224/0,225), côtés multiples de 14 (petit côté 518) ; sortie predicted_depth [1,H,W] disparité relative (plus grande = plus proche)."
     }
   ]
 }
